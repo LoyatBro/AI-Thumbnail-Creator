@@ -1,5 +1,3 @@
-const { GoogleGenAI } = require('@google/genai');
-
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-image';
 const TARGET_WIDTH = 1280;
 const TARGET_HEIGHT = 720;
@@ -22,7 +20,7 @@ const visualStyleMap = {
   'clean-professional': 'clean professional style with polished balance and clarity'
 };
 
-function ensureApiClient() {
+function ensureApiKey() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     const error = new Error('Missing GEMINI_API_KEY in environment variables.');
@@ -30,7 +28,7 @@ function ensureApiClient() {
     throw error;
   }
 
-  return new GoogleGenAI({ apiKey });
+  return apiKey;
 }
 
 function buildPrompt({
@@ -98,8 +96,8 @@ function encodeImagePart(file) {
   };
 }
 
-function extractImageFromResponse(response) {
-  const candidates = response?.candidates || [];
+function extractImageFromResponse(responseBody) {
+  const candidates = responseBody?.candidates || [];
 
   for (const candidate of candidates) {
     const parts = candidate?.content?.parts || [];
@@ -126,7 +124,7 @@ async function generateThumbnail({
   referenceImage,
   portraitImage
 }) {
-  const client = ensureApiClient();
+  const apiKey = ensureApiKey();
   const prompt = buildPrompt({
     mode,
     customText,
@@ -136,23 +134,30 @@ async function generateThumbnail({
     visualStyle
   });
 
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
   let response;
   try {
-    response = await client.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: prompt },
-            encodeImagePart(referenceImage),
-            encodeImagePart(portraitImage)
-          ]
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: prompt },
+              encodeImagePart(referenceImage),
+              encodeImagePart(portraitImage)
+            ]
+          }
+        ],
+        generationConfig: {
+          responseModalities: ['IMAGE', 'TEXT']
         }
-      ],
-      config: {
-        responseModalities: ['IMAGE', 'TEXT']
-      }
+      })
     });
   } catch (apiError) {
     const err = new Error(
@@ -162,8 +167,23 @@ async function generateThumbnail({
     throw err;
   }
 
-  const image = extractImageFromResponse(response);
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    const err = new Error('Gemini API returned a non-JSON response.');
+    err.statusCode = 502;
+    throw err;
+  }
 
+  if (!response.ok) {
+    const apiMessage = body?.error?.message || 'Gemini API request failed.';
+    const err = new Error(`Gemini request failed: ${apiMessage}`);
+    err.statusCode = response.status >= 400 && response.status < 500 ? 400 : 502;
+    throw err;
+  }
+
+  const image = extractImageFromResponse(body);
   if (!image) {
     const err = new Error(
       'Gemini returned no image output. Try again with clearer source images or prompt options.'

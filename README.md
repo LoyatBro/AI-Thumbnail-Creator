@@ -31,7 +31,7 @@ You can also add optional text overlay and extra instructions.
 - Backend: Node.js + Express
 - Frontend: plain HTML, CSS, vanilla JavaScript
 - Upload handling: multer memory storage
-- Image generation/editing: Google Gemini API (`@google/genai`)
+- Image generation/editing: Google Gemini API via direct REST call (no Gemini SDK dependency required)
 
 ## Environment Variables
 
@@ -109,5 +109,17 @@ Returns generated image as base64 + MIME type for browser preview/download.
 - **Upload blocked**: Confirm file type is PNG/JPG/JPEG and each file is <=10MB.
 - **Port in use**: set another `PORT` in `.env` and restart.
 
+- **npm 403 Forbidden during `npm install`**: this usually means your network/proxy or company security policy blocks access to `https://registry.npmjs.org`.
+  - Check proxy env vars: `HTTP_PROXY`, `HTTPS_PROXY`, `http_proxy`, `https_proxy`
+  - If they are incorrect, remove them and retry:
+    - `unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy` (macOS/Linux)
+    - then run `npm install` again
+  - If you are on a corporate network, ask your admin to allow npm registry access.
+
 ---
 After startup, local browser preview is available at **http://localhost:3000**.
+
+
+### Why no Gemini SDK package?
+
+This project intentionally uses the Gemini REST API directly from the backend service to reduce install issues in restrictive npm environments and keep API keys server-side only.
