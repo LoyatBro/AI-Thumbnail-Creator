@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Thumbnail Remix</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>YouTube Thumbnail Remix</h1>
+        <p class="subtext">
+          Upload a reference thumbnail and portrait, then generate a polished
+          <strong>YouTube 16:9 Output</strong> (target <strong>1280x720</strong>).
+        </p>
+        <p class="ownership-note">
+          Please upload only images you own or have permission to edit.
+        </p>
+      </header>
+
+      <section class="grid">
+        <form id="thumbnailForm" class="panel controls" novalidate>
+          <div class="form-group">
+            <label for="referenceImage">Reference Thumbnail / Cover Image *</label>
+            <input id="referenceImage" name="referenceImage" type="file" accept="image/png,image/jpeg,image/jpg" required />
+          </div>
+
+          <div class="form-group">
+            <label for="portraitImage">Portrait Photo *</label>
+            <input id="portraitImage" name="portraitImage" type="file" accept="image/png,image/jpeg,image/jpg" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+              <option value="face-swap">Face swap</option>
+              <option value="style-adaptation">Style adaptation</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="customText">Custom Thumbnail Text (optional)</label>
+            <input id="customText" name="customText" type="text" maxlength="120" placeholder="e.g. I TRIED THIS FOR 30 DAYS" />
+          </div>
+
+          <div class="form-group">
+            <label for="extraInstructions">Extra Editing Instructions (optional)</label>
+            <textarea id="extraInstructions" name="extraInstructions" rows="4" maxlength="500" placeholder="Extra constraints only, e.g. preserve red hoodie and add soft rim light."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="textStyle">Text Style</label>
+              <select id="textStyle" name="textStyle">
+                <option value="bold-youtube">Bold YouTube style</option>
+                <option value="clean-minimal">Clean minimal</option>
+                <option value="cinematic">Cinematic</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="textPosition">Text Position</label>
+              <select id="textPosition" name="textPosition">
+                <option value="top">Top</option>
+                <option value="center">Center</option>
+                <option value="bottom" selected>Bottom</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="visualStyle">Visual Style</label>
+              <select id="visualStyle" name="visualStyle">
+                <option value="realistic">Realistic</option>
+                <option value="dramatic-viral" selected>Dramatic / viral YouTube style</option>
+                <option value="clean-professional">Clean professional</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="errorBox" class="error hidden" aria-live="polite"></div>
+
+          <div class="actions">
+            <button id="generateBtn" type="submit" disabled>Generate Thumbnail</button>
+            <button id="resetBtn" type="button" class="secondary">Clear / Reset</button>
+          </div>
+
+          <p id="loadingState" class="loading hidden">Generating your thumbnail…</p>
+        </form>
+
+        <section class="panel previews">
+          <div class="preview-grid">
+            <article>
+              <h3>Reference Preview</h3>
+              <div class="preview-box"><img id="referencePreview" alt="Reference preview" /></div>
+            </article>
+            <article>
+              <h3>Portrait Preview</h3>
+              <div class="preview-box"><img id="portraitPreview" alt="Portrait preview" /></div>
+            </article>
+          </div>
+
+          <article class="result-card">
+            <div class="result-header">
+              <h2>Generated Result</h2>
+              <span class="badge">YouTube 16:9 Output · 1280x720</span>
+            </div>
+            <div class="result-preview-wrapper">
+              <img id="resultPreview" alt="Generated thumbnail preview" />
+              <p id="resultPlaceholder">Your generated thumbnail will appear here.</p>
+            </div>
+            <a id="downloadBtn" class="download disabled" href="#" download="youtube-thumbnail-remix.png" aria-disabled="true">Download Final Image</a>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
